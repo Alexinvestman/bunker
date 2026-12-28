@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Голос ведучого</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(700px 420px at 70% 0,#4a1c2c,transparent 70%),#15121a;color:#f3ecdf;font:17px/1.5 "Golos Text",system-ui,sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:28px 16px 60px;display:grid;gap:16px}
+h1{font:400 34px/1.1 "Dela Gothic One",sans-serif;margin:0}p{margin:0}.m{color:#b9aebb;font-size:15px}
+label{font-weight:800;display:grid;gap:6px}input{font:inherit;color:inherit;background:#0d0b10;border:1px solid #4b4152;border-radius:8px;min-height:48px;padding:0 12px;width:100%}input[type=range]{padding:0;accent-color:#e2394f}
+button{font:inherit;font-weight:800;color:#fff;background:#322a3a;border:0;border-radius:10px;min-height:52px;padding:10px 16px;text-align:left;cursor:pointer;width:100%}button small{display:block;font-weight:400;color:#c9bfd0}button.on{background:#c92a40}
+:focus-visible{outline:3px solid #ffb3bd;outline-offset:2px}#l{display:grid;gap:8px}
+</style></head><body><main>
+<h1>Голос ведучого</h1>
+<p>Натисни на голос і послухай. Увімкни звук гучніше.</p>
+<label for="n">Кого вбили цієї ночі<input id="n" value="Тарас" maxlength="20" autocomplete="off"></label>
+<label for="r">Швидкість<input id="r" type="range" min="0.6" max="1.2" step="0.05" value="0.85"></label>
+<label for="p">Нижче або вище<input id="p" type="range" min="0.4" max="1.3" step="0.05" value="0.8"></label>
+<div id="l"></div><button id="s">Зупинити</button><p id="m" class="m" role="status"></p>
+</main><script>
+{
+const $=i=>document.getElementById(i),S=window.speechSynthesis;let V=[];
+const T=()=>['Місто засинає. Усі заплющують очі.','Прокидається мафія. Оберіть, хто не побачить ранку.','Світає. Місто прокидається.','Але прокинулися не всі. Цієї ночі місто втратило гравця на імʼя '+($('n').value.trim()||'Тарас')+'.'];
+function say(i,b){S.cancel();document.querySelectorAll('#l button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('m').textContent='';
+ T().forEach((t,k,a)=>{const u=new SpeechSynthesisUtterance(t.replace(/ʼ/g,"'"));u.voice=V[i];u.lang=V[i].lang;u.rate=+$('r').value;u.pitch=+$('p').value;u.onerror=e=>{if(!/cancel|interrupt/.test(e.error))$('m').textContent='Цей голос не спрацював: '+e.error};if(k===a.length-1)u.onend=()=>b.classList.remove('on');S.speak(u)})}
+function list(){if(!S){$('m').textContent='Цей браузер не вміє говорити. Спробуй інший.';return}
+ V=S.getVoices().filter(v=>/^uk/i.test(v.lang)||/ukrain|україн/i.test(v.name));$('l').textContent='';
+ V.forEach((v,i)=>{const b=document.createElement('button'),s=document.createElement('small');b.textContent='Голос '+(i+1);s.textContent=v.name;b.append(s);b.onclick=()=>say(i,b);$('l').append(b)});
+ $('m').textContent=V.length?'':'Українських голосів тут не знайдено. На компʼютері відкрий сторінку в Microsoft Edge, на телефоні в Chrome або Safari.'}
+$('s').onclick=()=>{S.cancel();document.querySelectorAll('#l button').forEach(x=>x.classList.remove('on'))};
+list();if(S)S.onvoiceschanged=list;setTimeout(list,1500);
+}
+</script></body></html>
